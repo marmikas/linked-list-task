@@ -1,15 +1,24 @@
 #include "address_book.h"
 #include <sys/types.h>
+#include <signal.h>
+#include <unistd.h>
+#include "interface.h"
 
 static void get_home_path(char *home, size_t path_size, const char *file_name);
-static void address_input(AddressBook **book);
-static AddressBook get_input();
-static int position(void);
-static int options(void);
-static int read_line(char *buf, size_t size);
+
+static volatile __sig_atomic_t stop_requested = 0;
+
+static void handle_shutdown(int sig);
 
 int main(void)
 {
+    struct sigaction sa;
+    sa.sa_handler = handle_shutdown;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sigaction(SIGINT, &sa, NULL);
+    sigaction(SIGTERM, &sa, NULL);
+
     AddressBook *book = NULL;
     char path[256];
 
@@ -27,13 +36,16 @@ int main(void)
 
     load_addresses(file, &book);
 
-    // display_all_records(book);
-
     int num = 0;
-    while (num != 8)
+    while (num != 8 && !stop_requested)
     {
 
         num = options();
+
+        if (stop_requested)
+        {
+            break;
+        }
 
         switch (num)
         {
@@ -149,6 +161,11 @@ int main(void)
         }
     }
 
+    if (stop_requested)
+    {
+        printf("\nShutting down...\n");
+    }
+
     delete_address_book(&book);
     fclose(file);
     return 0;
@@ -172,122 +189,8 @@ static void get_home_path(char *path, size_t path_size, const char *filename)
     }
 }
 
-static int options(void)
+static void handle_shutdown(int sig)
 {
-    int num;
-    int result;
-    int c;
-
-    printf("\nOptions: \n");
-    printf("Display all records                 - 1 \n");
-    printf("Add new address                     - 2 \n");
-    printf("Add new address with position       - 3 \n");
-    printf("Delete address with position        - 4 \n");
-    printf("Delete whole address book           - 5 \n");
-    printf("Find address by position            - 6 \n");
-    printf("Find adddress by keyword            - 7 \n");
-    printf("Exit                                - 8 \n");
-
-    printf("\nEnter option number: ");
-    result = scanf("%d", &num);
-
-    while ((c = getchar()) != '\n' && c != EOF)
-        ;
-
-    if (result != 1)
-    {
-        fprintf(stderr, "Invalid input, please enter a number.\n");
-        return -1;
-    }
-
-    if (num < 1 || num > 8)
-    {
-        fprintf(stderr, "No such option!\n");
-        return -1;
-    }
-
-    return num;
-}
-
-void address_input(AddressBook **book)
-{
-    AddressBook temp = get_input();
-
-    add_new_address(book, temp);
-}
-
-AddressBook get_input()
-{
-    char name[50], surname[50], email[50], phone_number[32];
-
-    printf("Enter a name: ");
-    read_line(name, sizeof(name));
-
-    printf("Enter a surname: ");
-    read_line(surname, sizeof(surname));
-
-    printf("Enter an email address: ");
-    read_line(email, sizeof(email));
-
-    printf("Enter a phone number: ");
-    read_line(phone_number, sizeof(phone_number));
-
-    AddressBook temp;
-    temp.name = strdup(name);
-    temp.surname = strdup(surname);
-    temp.email = strdup(email);
-    temp.phone_number = strdup(phone_number);
-    temp.next = NULL;
-
-    return temp;
-}
-
-static int position(void)
-{
-    int pos;
-    int result;
-    int c;
-
-    printf("Enter position: ");
-    result = scanf("%d", &pos);
-
-    while ((c = getchar()) != '\n' && c != EOF)
-        ;
-
-    if (result != 1)
-    {
-        fprintf(stderr, "Invalid input, please enter a number!\n");
-        return -1;
-    }
-
-    if (pos < 1)
-    {
-        fprintf(stderr, "Position must be 1 or greater!\n");
-        return -1;
-    }
-
-    return pos;
-}
-
-static int read_line(char *buf, size_t size)
-{
-    if (fgets(buf, size, stdin) == NULL)
-    {
-        buf[0] = '\0';
-        return -1;
-    }
-
-    char *newline = strchr(buf, '\n');
-    if (newline != NULL)
-    {
-        *newline = '\0';
-    }
-    else
-    {
-        int c;
-        while ((c = getchar()) != '\n' && c != EOF)
-            ;
-    }
-
-    return 0;
+    (void)sig;
+    stop_requested = 1;
 }

@@ -48,43 +48,24 @@ static void append_node(AddressBook **book, AddressBook *new_node)
 
 static AddressBook *parse_csv(char *line)
 {
-
     char *name = strtok(line, ",");
     char *surname = strtok(NULL, ",");
     char *email = strtok(NULL, ",");
     char *phone = strtok(NULL, "\n");
 
     if (name == NULL || surname == NULL || email == NULL || phone == NULL)
-    {
         return NULL;
-    }
 
     AddressBook *node = malloc(sizeof(AddressBook));
     if (node == NULL)
         return NULL;
 
-    node->name = malloc(strlen(name) + 1);
-    node->surname = malloc(strlen(surname) + 1);
-    node->email = malloc(strlen(email) + 1);
-    node->phone_number = malloc(strlen(phone) + 1);
-
-    if (!node->name || !node->surname || !node->email || !node->phone_number)
-    {
-        free(node->name);
-        free(node->surname);
-        free(node->email);
-        free(node->phone_number);
-        free(node);
-        return NULL;
-    }
-
-    strcpy(node->name, name);
-    strcpy(node->surname, surname);
-    strcpy(node->email, email);
-    strcpy(node->phone_number, phone);
+    snprintf(node->name, sizeof(node->name), "%s", name);
+    snprintf(node->surname, sizeof(node->surname), "%s", surname);
+    snprintf(node->email, sizeof(node->email), "%s", email);
+    snprintf(node->phone_number, sizeof(node->phone_number), "%s", phone);
 
     node->next = NULL;
-
     return node;
 }
 
@@ -106,43 +87,11 @@ void display_all_records(AddressBook *book)
 int add_new_address(AddressBook **book, AddressBook temp)
 {
 
-    AddressBook *new_node = malloc(sizeof(AddressBook));
+    AddressBook *new_node = create_node(temp);
     if (new_node == NULL)
     {
-        perror("malloc");
-        free(temp.name);
-        free(temp.surname);
-        free(temp.email);
-        free(temp.phone_number);
         return 1;
     }
-
-    // new_node->name = malloc(strlen(temp.name) + 1);
-    // new_node->surname = malloc(strlen(temp.surname) + 1);
-    // new_node->email = malloc(strlen(temp.email) + 1);
-    // new_node->phone_number = malloc(strlen(temp.phone_number) + 1);
-
-    // temp is mallocd in main(get_input function) so this transfer pointers
-    new_node->name = temp.name;
-    new_node->surname = temp.surname;
-    new_node->email = temp.email;
-    new_node->phone_number = temp.phone_number;
-
-    if (!new_node->name || !new_node->surname || !new_node->email || !new_node->phone_number)
-    {
-        free(new_node->name);
-        free(new_node->surname);
-        free(new_node->email);
-        free(new_node->phone_number);
-        free(new_node);
-        perror("malloc");
-        return 1;
-    }
-
-    // strcpy(new_node->name, temp.name);
-    // strcpy(new_node->surname, temp.surname);
-    // strcpy(new_node->email, temp.email);
-    // strcpy(new_node->phone_number, temp.phone_number);
 
     new_node->next = NULL;
 
@@ -155,50 +104,13 @@ int add_new_addr_pos(AddressBook **book, AddressBook temp, int pos)
     if (pos < 1)
     {
         fprintf(stderr, "Position cannot be negative!\n");
-        free(temp.name);
-        free(temp.surname);
-        free(temp.email);
-        free(temp.phone_number);
         return 1;
     }
-    AddressBook *new_node = malloc(sizeof(AddressBook));
+    AddressBook *new_node = create_node(temp);
     if (new_node == NULL)
     {
-        perror("malloc");
-        free(temp.name);
-        free(temp.surname);
-        free(temp.email);
-        free(temp.phone_number);
         return 1;
     }
-
-    // new_node->name = malloc(strlen(temp.name) + 1);
-    // new_node->surname = malloc(strlen(temp.surname) + 1);
-    // new_node->email = malloc(strlen(temp.email) + 1);
-    // new_node->phone_number = malloc(strlen(temp.phone_number) + 1);
-
-    // temp is mallocd in main(get_input function) so this transfer pointers
-    new_node->name = temp.name;
-    new_node->surname = temp.surname;
-    new_node->email = temp.email;
-    new_node->phone_number = temp.phone_number;
-
-    if (!new_node->name || !new_node->surname || !new_node->email || !new_node->phone_number)
-    {
-        perror("malloc");
-
-        free(new_node->name);
-        free(new_node->surname);
-        free(new_node->email);
-        free(new_node->phone_number);
-        free(new_node);
-        return 1;
-    }
-
-    // strcpy(new_node->name, temp.name);
-    // strcpy(new_node->surname, temp.surname);
-    // strcpy(new_node->email, temp.email);
-    // strcpy(new_node->phone_number, temp.phone_number);
 
     new_node->next = NULL;
 
@@ -215,10 +127,6 @@ int add_new_addr_pos(AddressBook **book, AddressBook temp, int pos)
         if (current == NULL)
         {
             fprintf(stderr, "Position out of range\n");
-            free(new_node->name);
-            free(new_node->surname);
-            free(new_node->email);
-            free(new_node->phone_number);
             free(new_node);
             return 1;
         }
@@ -228,10 +136,6 @@ int add_new_addr_pos(AddressBook **book, AddressBook temp, int pos)
     if (current == NULL)
     {
         fprintf(stderr, "Position out of range\n");
-        free(new_node->name);
-        free(new_node->surname);
-        free(new_node->email);
-        free(new_node->phone_number);
         free(new_node);
         return 1;
     }
@@ -250,10 +154,6 @@ void delete_address_book(AddressBook **book)
     while (current != NULL)
     {
         next = current->next;
-        free(current->name);
-        free(current->surname);
-        free(current->email);
-        free(current->phone_number);
         free(current);
         current = next;
     }
@@ -261,12 +161,12 @@ void delete_address_book(AddressBook **book)
     *book = NULL;
 }
 
-void delete_address_pos(AddressBook **book, int pos)
+int delete_address_pos(AddressBook **book, int pos)
 {
     if (*book == NULL || pos < 1)
     {
         fprintf(stderr, "Invalid position!");
-        return;
+        return 1;
     }
 
     AddressBook *node_to_delete;
@@ -284,24 +184,22 @@ void delete_address_pos(AddressBook **book, int pos)
             if (current == NULL)
             {
                 printf("Position out of range\n");
-                return;
+                return 1;
             }
             current = current->next;
         }
         if (current == NULL || current->next == NULL)
         {
             printf("Position out of range\n");
-            return;
+            return 1;
         }
         node_to_delete = current->next;
         current->next = node_to_delete->next;
     }
 
-    free(node_to_delete->name);
-    free(node_to_delete->surname);
-    free(node_to_delete->email);
-    free(node_to_delete->phone_number);
     free(node_to_delete);
+
+    return 0;
 }
 
 AddressBook *find_pos_address(AddressBook *book, int pos)
@@ -342,4 +240,19 @@ int find_address(AddressBook *book, char *string, AddressBook **results, int max
     }
 
     return count;
+}
+
+AddressBook *create_node(AddressBook temp)
+{
+    AddressBook *new_node = malloc(sizeof(AddressBook));
+    if (new_node == NULL)
+    {
+        perror("malloc");
+        return NULL;
+    }
+
+    *new_node = temp;
+    new_node->next = NULL;
+
+    return new_node;
 }

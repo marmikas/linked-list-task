@@ -1,9 +1,8 @@
 CC = gcc
 CFLAGS = -Wall -Wextra
 
-main: main.c address_book.c
+address_book: main.c address_book.c interface.c
 	$(CC) $(CFLAGS) $^ -o $@
-
 
 main.o: main.c
 	$(CC) $(CFLAGS) $^ -o $@
@@ -11,6 +10,9 @@ main.o: main.c
 address_book.o: address_book.c
 	$(CC) $(CFLAGS) $^ -o $@
 
+interface.o: interface.c
+	$(CC) $(CFLAGS) $^ -o $@
+
 
 clean: 
-	rm -f main
+	rm -f address_book
