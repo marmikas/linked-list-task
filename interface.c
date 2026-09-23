@@ -115,3 +115,12 @@ void flush_input(void)
     while ((c = getchar()) != '\n' && c != EOF)
         ;
 }
+
+void print_address(const AddressBook *address, const char *header)
+{
+    printf("\n-----%s-----\n", header);
+    printf("Name: %s\n", address->name);
+    printf("Surname: %s\n", address->surname);
+    printf("Email: %s\n", address->email);
+    printf("Phone number: %s\n", address->phone_number);
+}

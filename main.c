@@ -29,7 +29,6 @@ int main(void)
     if (file == NULL)
     {
         fprintf(stderr, "Could not open %s.\n", path);
-        return 1;
     }
 
     printf("File found at: %s\n", path);
@@ -114,16 +113,12 @@ int main(void)
                 fprintf(stderr, "No address at that position.\n");
                 break;
             }
-            else
-            {
-                printf("\n-----Address record of No.%d-----\n", pos);
-                printf("Name: %s\n", found->name);
-                printf("Surname: %s\n", found->surname);
-                printf("Email: %s\n", found->email);
-                printf("Phone number: %s\n", found->phone_number);
-                break;
-            }
+            char header[32];
+            snprintf(header, sizeof(header), "Address record of No.%d", pos);
+            print_address(found, header);
+            break;
         }
+
         case 7:
         {
             system("clear");
@@ -139,19 +134,14 @@ int main(void)
                 fprintf(stderr, "No address found.\n");
                 break;
             }
-            else
+
+            char header[80];
+            snprintf(header, sizeof(header), "Address record of %s", string);
+            for (int i = 0; i < n; i++)
             {
-                for (int i = 0; i < n; i++)
-                {
-                    printf("\n-----Address record of %s-----\n", string);
-                    printf("Name: %s\n", matches[i]->name);
-                    printf("Surname: %s\n", matches[i]->surname);
-                    printf("Email: %s\n", matches[i]->email);
-                    printf("Phone number: %s\n", matches[i]->phone_number);
-                    printf("\n");
-                }
-                break;
+                print_address(matches[i], header);
             }
+            break;
         }
 
         default:
