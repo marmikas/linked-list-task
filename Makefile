@@ -1,6 +1,5 @@
-CC = gcc
 CFLAGS = -Wall -Wextra
-SRCS = main.c address_book.c interface.c
+SRCS = $(wildcard *.c)
 OBJS = $(SRCS:.c=.o)
 TARGET = address_book
 
