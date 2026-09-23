@@ -1,18 +1,19 @@
 CC = gcc
 CFLAGS = -Wall -Wextra
+SRCS = main.c address_book.c interface.c
+OBJS = $(SRCS:.c=.o)
+TARGET = address_book
 
-address_book: main.c address_book.c interface.c
+.PHONY: all clean
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) $^ -o $@
 
-main.o: main.c 
-	$(CC) $(CFLAGS) $^ -o $@
-
-address_book.o: address_book.c address_book.h
-	$(CC) $(CFLAGS) $^ -o $@
-
-interface.o: interface.c interface.h
-	$(CC) $(CFLAGS) $^ -o $@
-
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
 
 clean: 
-	rm -f address_book
+	rm -f $(OBJS) $(TARGET)
+
