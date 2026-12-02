@@ -1,18 +1,26 @@
-CFLAGS = -Wall -Wextra
-SRCS = $(wildcard *.c)
-OBJS = $(SRCS:.c=.o)
 TARGET = address_book
+.PHONY: all lib src clean install uninstall
 
-.PHONY: all clean
+all: lib src
+	ln -sf src/$(TARGET) $(TARGET)
 
-all: $(TARGET)
+lib: 
+	$(MAKE) -C lib
 
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) $^ -o $@
+src: 
+	$(MAKE) -C src
 
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+
+install:
+	$(MAKE) -C lib install
+	$(MAKE) -C src install
+
+uninstall:
+	$(MAKE) -C lib uninstall
+	$(MAKE) -C src uninstall
 
 clean: 
-	rm -f $(OBJS) $(TARGET)
+	$(MAKE) -C lib clean
+	$(MAKE) -C src clean
+	rm -rf $(TARGET)
 
